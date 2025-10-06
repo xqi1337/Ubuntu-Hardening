@@ -280,3 +280,9 @@ This Linux System Hardening Guide is released under the **MIT License**.
 For the complete license text, see the LICENSE file in the repository root.
 
 ---
+
+## Ending Note
+
+<p align="center">
+	<img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/footers/gray0_ctp_on_line.svg?sanitize=true" />
+</p>
