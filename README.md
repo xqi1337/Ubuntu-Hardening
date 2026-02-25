@@ -179,6 +179,61 @@ $IPTABLES -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 $IPTABLES -A INPUT -p tcp -j REJECT --reject-with tcp-reset 
 $IPTABLES -A INPUT -j REJECT --reject-with icmp-port-unreachable
 
+##################
+# OPTIONAL SUCURI Extended Rules 
+##################
+echo ""
+echo "Add extended sucuri rules?"
+echo " SSH Port 22 + HTTP/HTTPS for specific IP-Ranges"
+echo ""
+printf "Accapt with [y/N]: "
+read ANSWER 
+
+case "$ANSWER" in
+	[jJyY]
+		echo "loading extended rules..."
+	
+		##################
+		# Reset
+		##################
+		# Set INPUT policy to ACCEPT and flush rules
+		$IPTABLES -P INPUT ACCEPT
+		$IPTABLES -F
+
+		##################
+		# Rules
+		##################
+		# Allow loopback interface traffic
+		$IPTABLES -A INPUT -i lo -j ACCEPT
+		
+		# Acccapt all packets for existing connections
+		$IPTABLES -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+
+		# Allow SSH access
+		$IPTABLES -A INPUT -p tcp --dport 22 -j ACCEPT
+
+		# Allow HTTP/HTTPS for permitted IP ranges
+		$IPTABLES -A INPUT -p tcp -s 192.88.134.0/23 -m multiport --dports 80,443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+		$IPTABLES -A INPUT -p tcp -s 185.93.228.0/22 -m multiport --dports 80,443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+		$IPTABLES -A INPUT -p tcp -s 66.248.200.0/22 -m multiport --dports 80,443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+
+		# Allow outbound HTTP/HTTPS for established connections
+		$IPTABLES  -A OUTPUT -p tcp -m multiport --dports 80,443 -m conntrack --ctstate ESTABLISHED -j ACCEPT
+
+		#IPv4 Default policies
+		$IPTABLES -P INPUT DROP
+		$IPTABLES -P FORWARD DROP
+		$IPTABLES -P OUTPUT ACCEPT
+
+		echo "Extended rules loaded successfully!"
+		;;
+	*)
+		echo "Extended rules skipped."
+		;;
+esac
+
+##################
+echo ""
 echo "................ done!"
 ```
 
